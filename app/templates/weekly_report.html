@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -159,17 +160,31 @@
   @media screen {
     .page { box-shadow: 0 0 3mm rgba(0,0,0,0.25); }
   }
+  @font-face {
+    font-family: 'Caveat';
+    src: url('file:///path/to/Caveat-Regular.ttf');
+}
+
+.handwritten {
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+    color: blue;
+}
+.signature {
+    font-family: 'Caveat', cursive;
+    color: #b00020;
+    font-size: 24px;
+    font-weight: 13;
+    font-style: italic;
+    display: inline-block;
+    transform: rotate(-22deg);
+    border-bottom: 2px solid #b00020;
+    padding: 0 12px 2px;
+    line-height: 1.1;
+}
 </style>
 </head>
 <body>
-<!--
-  DATA HOOKS (all empty by default). Fill by id or [data-field]:
-  patient_name, patient_id, age_sex, report_no, date_of_assessment, date_of_report
-  result_carbohydrates, result_fats, result_vitamins, result_minerals, result_water_intake, result_sleep
-  signature_reviewer, signature_author   (empty slots above the signature lines; insert an <img> or text)
-  assessment   (free text, wraps and grows downward)
-  Example:  document.getElementById('result_sleep').textContent = '7.5';
--->
 <div class="page">
   <div class="band top"></div>
   <div class="band bottom"></div>
@@ -185,7 +200,7 @@
         <div class="org-name">VitaMind</div>
       </div>
       <div class="org-sub">Department of Clinical Nutrition &amp; Wellness Diagnostics</div>
-      <div class="org-addr">Sector-17, Rohini, Delhi-110089 &nbsp;|&nbsp; Tel: +91 98765-43201</div>
+      <div class="org-addr">Personalized Nutrition Assessment &nbsp;|&nbsp; VitaMind</div>
     </div>
 
     <div class="report-title">Nutrition &amp; Wellness Assessment Report</div>
@@ -193,16 +208,16 @@
     <table class="ident">
       <colgroup><col style="width:28mm"><col style="width:3mm"><col><col style="width:6mm"><col style="width:37mm"><col style="width:3mm"><col></colgroup>
       <tr>
-        <td class="l">Patient Name</td><td class="c">:</td><td class="v" id="patient_name" data-field="patient_name"></td><td></td>
-        <td class="l">Report No.</td><td class="c">:</td><td class="v" id="report_no" data-field="report_no"></td>
+        <td class="l">User ID</td><td class="c">:</td><td class="v">{{ report.user_id }}</td><td></td>
+        <td class="l">Report Period</td><td class="c">:</td><td class="v">{{ report.week_start }} to {{ report.week_end }}</td>
       </tr>
       <tr>
-        <td class="l">Patient ID</td><td class="c">:</td><td class="v" id="patient_id" data-field="patient_id"></td><td></td>
-        <td class="l">Date of Assessment</td><td class="c">:</td><td class="v" id="date_of_assessment" data-field="date_of_assessment"></td>
+        <td class="l">Meals Recorded</td><td class="c">:</td><td class="v">{{ report.meal_count }}</td><td></td>
+        <td class="l">Days Logged</td><td class="c">:</td><td class="v">{{ report.days_logged }} / 7</td>
       </tr>
       <tr>
-        <td class="l">Age / Sex</td><td class="c">:</td><td class="v" id="age_sex" data-field="age_sex"></td><td></td>
-        <td class="l">Date of Report</td><td class="c">:</td><td class="v" id="date_of_report" data-field="date_of_report"></td>
+        <td class="l">Date of Report</td><td class="c">:</td><td class="v">{{ report_date }}</td><td></td>
+        <td class="l">Report Type</td><td class="c">:</td><td class="v">Weekly Nutrition</td>
       </tr>
       <tr class="pad"><td colspan="7"></td></tr>
     </table>
@@ -210,17 +225,47 @@
     <div class="section-title">Nutrition &amp; Wellness Investigations</div>
 
     <div class="inv-head">
-      <div>Investigation</div><div>Result</div><div>Unit</div><div>Biological Reference Interval</div>
+      <div>Investigation</div><div>Result</div><div>Unit</div><div>Configured Daily Target</div>
     </div>
-    <div class="inv-row"><div class="name">Carbohydrates</div><div class="result" id="result_carbohydrates" data-field="result_carbohydrates"></div><div>% of total daily calories</div><div>45 – 65 % of total daily calories</div></div>
-    <div class="inv-row"><div class="name">Fats</div><div class="result" id="result_fats" data-field="result_fats"></div><div>% of total daily calories</div><div>20 – 35 % of total daily calories</div></div>
-    <div class="inv-row"><div class="name">Vitamins</div><div class="result" id="result_vitamins" data-field="result_vitamins"></div><div>Nutrient-specific</div><div>Nutrient-specific reference ranges</div></div>
-    <div class="inv-row"><div class="name">Minerals</div><div class="result" id="result_minerals" data-field="result_minerals"></div><div>Nutrient-specific</div><div>Nutrient-specific reference ranges</div></div>
-    <div class="inv-row"><div class="name">Water Intake</div><div class="result" id="result_water_intake" data-field="result_water_intake"></div><div>L / day</div><div>Approx. 2 – 3 L/day (adults)</div></div>
-    <div class="inv-row"><div class="name">Sleep</div><div class="result" id="result_sleep" data-field="result_sleep"></div><div>hours / day</div><div>7 – 9 hours (adults)</div></div>
+
+    {% for item in nutrients %}
+    <div class="inv-row">
+      <div class="name">{{ item.name }}</div>
+      <div class="result">{{ item.average }}</div>
+      <div>{{ item.unit }}</div>
+      <div>{{ item.target }}</div>
+    </div>
+    {% endfor %}
 
     <div class="assess-title">Assessment</div>
-    <div class="assess-body" id="assessment" data-field="assessment"></div>
+    <div class="assess-body handwritten">
+      <strong>{{ assessment_label }}</strong>
+      <p>{{ report.summary or "No additional assessment summary is available." }}</p>
+
+      {% if report.strengths %}
+      <p><strong>Positive observations:</strong></p>
+      <ul>
+        {% for strength in report.strengths %}
+        <li>{{ strength }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if report.recommendations %}
+      <p><strong>Recommendations:</strong></p>
+      <ul>
+        {% for recommendation in report.recommendations %}
+        <li>
+          {{ recommendation.nutrient_gap }}:
+          {{ recommendation.reason }}
+          {% if recommendation.foods %}
+          Suggested foods: {{ recommendation.foods | join(", ") }}.
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
 
   </div>
 
@@ -228,12 +273,14 @@
 
   <div class="sig-row">
     <div class="sig">
-      <div class="line" id="signature_reviewer" data-field="signature_reviewer"></div>
+      <div class="signature">Anushka</div>
+      <div class="line"></div>
       <div class="label">Signature</div>
       <div class="role">Clinical Reviewer</div>
     </div>
     <div class="sig">
-      <div class="line" id="signature_author" data-field="signature_author"></div>
+      <div class="signature">Gemini</div>
+      <div class="line"></div>
       <div class="label">Signature</div>
       <div class="role">Report Prepared By VitaMind</div>
     </div>

@@ -14,12 +14,14 @@ from app.routes.meals import router as meals_router
 from app.routes.messages import router as messages_router
 from app.routes.reminders import router as reminders_router
 from app.routes.telegram import router as telegram_router
+from app.jobs.weekly_reports import send_weekly_reports
 
 scheduler = AsyncIOScheduler()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     scheduler.add_job(process_reminders, trigger="interval", minutes=1, id="reminder_checker", replace_existing=True, max_instances=1, coalesce=True,)
+    scheduler.add_job(send_weekly_reports, trigger="cron", day_of_week="sun", hour=8, minute=0, timezone="Asia/Kolkata", id="weekly_nutrition_report", replace_existing=True, max_instances=1, coalesce=True,)
     scheduler.start()
     yield
     scheduler.shutdown(wait=False)

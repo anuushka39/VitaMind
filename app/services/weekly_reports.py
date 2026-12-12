@@ -136,8 +136,9 @@ class WeeklyReportService:
     @staticmethod
     async def get_weekly_report(
         db: AsyncSession,
-        user_id: int,
-        week_start: date | None = None,
+    user_id: int,
+    week_start: date | None = None,
+    week_end: date | None = None,
     ) -> WeeklyNutritionReport:
 
         user = await db.get(User, user_id)
@@ -158,30 +159,17 @@ class WeeklyReportService:
 
         now = datetime.now(timezone)
 
-        start_date = (
-            week_start
-            if week_start is not None
-            else WeeklyReportService._get_previous_week(now.date())
-        )
+        start_date = week_start or WeeklyReportService._get_previous_week(now.date())
+        end_date = week_end or start_date + timedelta(days=6)
 
         if start_date.weekday() != 0:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="week_start must be a Monday.",
-            )
+            raise HTTPException(status_code=400, detail="week_start must be a Monday.")
 
-        end_date = start_date + timedelta(days=7)
+        if end_date < start_date or end_date >= now.date():
+            raise HTTPException(status_code=400, detail="Only completed weeks can be requested.")
 
-        # Only completed Monday-Sunday weeks are accepted.
-        if end_date > now.date():
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Only completed weeks can be requested.",
-            )
-
-        # Assumes consumed_at is stored as local naive datetime.
         start_datetime = datetime.combine(start_date, time.min)
-        end_datetime = datetime.combine(end_date, time.min)
+        end_datetime = datetime.combine(end_date + timedelta(days=1), time.min)
 
         row = await MealRepository.get_weekly_summary(
             db=db,
@@ -304,7 +292,7 @@ class WeeklyReportService:
         return WeeklyNutritionReport(
             user_id=user_id,
             week_start=start_date,
-            week_end=end_date - timedelta(days=1),
+            week_end=end_date,
             meal_count=meal_count,
             days_logged=days_logged,
             total_calories=totals["calories"],

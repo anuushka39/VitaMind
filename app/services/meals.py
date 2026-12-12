@@ -8,7 +8,7 @@ from app.schemas.schemas import MealCreate, MealDailySummary
 
 from app.integrations.gemini import analyze_meal
 from app.schemas.schemas import MealAnalysisResponse
-
+from starlette.concurrency import run_in_threadpool
 class MealService:
     @staticmethod
     async def create_meal(db: AsyncSession, data: MealCreate,) -> Meal:

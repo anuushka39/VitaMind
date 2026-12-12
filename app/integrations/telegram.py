@@ -18,3 +18,16 @@ async def send_telegram_message(chat_id: str, message: str) -> bool:
             raise RuntimeError(result.get("description", "Telegram message delivery failed")
             )
         return True
+
+async def send_telegram_document(chat_id: str, pdf: bytes, filename: str):
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        response = await client.post(
+            f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendDocument",
+            data={"chat_id": chat_id, "caption": "Your weekly VitaMind nutrition report."},
+            files={"document": (filename, pdf, "application/pdf")},
+        )
+        response.raise_for_status()
+
+        result = response.json()
+        if not result.get("ok"):
+            raise RuntimeError(result.get("description", "PDF delivery failed"))

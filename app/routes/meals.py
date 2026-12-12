@@ -9,6 +9,13 @@ from app.services.meals import MealService
 
 from app.services.weekly_reports import WeeklyReportService
 
+from io import BytesIO
+
+from fastapi.responses import StreamingResponse
+
+from app.services.weekly_report_pdf import generate_weekly_report_pdf
+from starlette.concurrency import run_in_threadpool
+
 router = APIRouter(prefix="/meals", tags=["Meals"])
 
 # Create a meal
@@ -55,3 +62,19 @@ async def get_weekly_report( user_id: int, db: DbSession, week_start: Annotated[
     ] = None,
 ):
     return await WeeklyReportService.get_weekly_report(db=db, user_id=user_id, week_start=week_start,)
+
+
+@router.get("/weekly-report/{user_id}/pdf")
+async def download_weekly_report_pdf(user_id: int, db: DbSession, week_start: Annotated[
+        date | None,
+        Query(description="Monday starting the report week. Defaults to the previous completed week."),
+    ] = None,
+):
+    report = await WeeklyReportService.get_weekly_report(db=db, user_id=user_id, week_start=week_start,)
+    pdf_bytes = await run_in_threadpool(generate_weekly_report_pdf, report)
+    filename = (
+        f"vitamind_weekly_report_"
+        f"{report.week_start}_{report.week_end}.pdf"
+    )
+    return StreamingResponse( BytesIO(pdf_bytes), media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{filename}"'},)
+

@@ -9,6 +9,9 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-async-teal)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-orange)
 ![License](https://img.shields.io/badge/license-MIT-green)
+
+Try it out - https://t.me/vitamind_assistant_bot
+
 ---
 
 ## 1. Project Overview

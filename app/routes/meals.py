@@ -1,10 +1,13 @@
 from datetime import date
 from fastapi import APIRouter, Query, status, File, Form, UploadFile
-from datetime import datetime
+from datetime import datetime, date
+from typing import Annotated
 
 from app.database.dependencies import DbSession
-from app.schemas.schemas import MealCreate, MealResponse, MealDailySummary
+from app.schemas.schemas import MealCreate, MealResponse, MealDailySummary, WeeklyNutritionReport
 from app.services.meals import MealService
+
+from app.services.weekly_reports import WeeklyReportService
 
 router = APIRouter(prefix="/meals", tags=["Meals"])
 
@@ -39,3 +42,16 @@ async def analyze_and_create_meal(db: DbSession, user_id: int = Form(...), promp
         mime_type = image.content_type
     return await MealService.analyze_and_create_meal(db=db, user_id=user_id, prompt=prompt, image_bytes=image_bytes, mime_type=mime_type)
 
+
+@router.get( "/weekly-report/{user_id}", response_model=WeeklyNutritionReport,)
+async def get_weekly_report( user_id: int, db: DbSession, week_start: Annotated[
+        date | None,
+        Query(
+            description=(
+                "Monday starting the report week. "
+                "Defaults to the previous completed week."
+            )
+        ),
+    ] = None,
+):
+    return await WeeklyReportService.get_weekly_report(db=db, user_id=user_id, week_start=week_start,)

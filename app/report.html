@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VitaMind – Clinical Nutrition &amp; Wellness Laboratory Report</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+
+  :root {
+    --black: #111;
+    --grey: #555;
+    --maroon: #6b1a2b;
+    --divider: #b5b5b5;
+    --ink: #1f1f1f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: #d9d9d9;
+    color: var(--ink);
+    font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+    font-size: 10pt;
+    line-height: 1.3;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* A4 sheet: report content confined to the upper 60% (178mm);
+     lower 40% is blank except for the signature area. */
+  .page {
+    width: 210mm;
+    height: 296.5mm;
+    margin: 8mm auto;
+    padding: 13mm 14mm 16mm;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  /* Border: filled maroon bands at the top and bottom edges (full bleed). */
+  .band { position: absolute; left: 0; right: 0; height: 4mm; background: var(--maroon); }
+  .band.top { top: 0; }
+  .band.bottom { bottom: 0; }
+  .content { flex: none; } /* report content sits in the upper part of the page; assessment text may grow downward into the blank area */
+  .spacer { flex: 1; }
+
+  /* ---------- Header ---------- */
+  .letterhead {
+    padding-bottom: 2mm;
+    border-bottom: 1.5pt solid var(--maroon);
+  }
+  .brand { display: flex; align-items: center; gap: 3mm; }
+  .brand svg { width: 12mm; height: 12mm; flex: none; display: block; }
+  .org-name {
+    font-size: 26pt;
+    font-weight: 700;
+    letter-spacing: 0.2pt;
+    color: var(--maroon);
+    line-height: 1;
+  }
+  .org-sub { font-size: 10pt; font-weight: 700; margin-top: 1.4mm; }
+  .org-addr { font-size: 8.5pt; color: var(--grey); margin-top: 0.5mm; }
+
+  .report-title {
+    text-align: center;
+    font-size: 12pt;
+    font-weight: 700;
+    letter-spacing: 0.6pt;
+    text-transform: uppercase;
+    padding: 2mm 0 1.8mm;
+    border-bottom: 0.5pt solid var(--ink);
+  }
+
+  /* ---------- Patient details ---------- */
+  table.ident {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    border-bottom: 0.5pt solid var(--ink);
+  }
+  .ident td {
+    padding: 0.8mm 1.5mm;
+    height: 6.6mm;
+    vertical-align: bottom;
+    font-size: 9.5pt;
+  }
+  .ident tr.pad td { height: 3mm; padding: 0; }   /* clears the dotted fill lines from the rule below */
+  .ident td.l { font-weight: 700; white-space: nowrap; }
+  .ident td.c { text-align: center; }
+  .ident td.v { border-bottom: 0.4pt dotted var(--grey); }
+
+  /* ---------- Section headings ---------- */
+  .section-title {
+    margin: 7mm 0 0;
+    padding-bottom: 1.5mm;
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.4pt;
+    line-height: 1.2;
+  }
+
+  /* ---------- Investigation rows (no table, no vertical borders) ---------- */
+  .inv-head, .inv-row {
+    display: grid;
+    grid-template-columns: 23% 13% 26% 38%;
+    align-items: center;
+    padding: 0 1.5mm;
+  }
+  .inv-head {
+    height: 7mm;
+    font-weight: 700;
+    font-size: 9.5pt;
+    border-top: 0.9pt solid var(--ink);
+    border-bottom: 0.9pt solid var(--ink);
+  }
+  .inv-row {
+    height: 9mm;
+    font-size: 9.5pt;
+    border-bottom: 0.5pt solid var(--divider);
+  }
+  .inv-row:last-child { border-bottom: 0.9pt solid var(--ink); }
+  .inv-row .name { font-weight: 700; }
+
+  /* ---------- Assessment ---------- */
+  .assess-title {
+    margin: 7mm 0 0;
+    padding-bottom: 1.5mm;
+    font-size: 10.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4pt;
+    color: var(--ink);
+    line-height: 1.2;
+    border-bottom: 0.9pt solid var(--ink);   /* rule sits directly under the heading */
+  }
+  .assess-body {                              /* empty area for the written assessment; no lines */
+    min-height: 16mm;
+    padding-top: 1mm;
+    font-size: 10pt;
+    line-height: 1.5;
+  }
+
+  /* ---------- Signatures ---------- */
+  .sig-row { display: flex; justify-content: space-between; align-items: flex-end; }
+  .sig { display: inline-block; padding-right: 3mm; }
+  .sig .line { border-bottom: 0.8pt solid #000; height: 12mm; display: flex; align-items: flex-end; justify-content: center; }
+  .sig .line img { max-width: 100%; max-height: 11mm; display: block; }
+  .sig .label { font-size: 10pt; font-weight: 700; margin-top: 1.2mm; white-space: nowrap; }
+  .sig .role { font-size: 9pt; color: var(--grey); margin-top: 0.4mm; white-space: nowrap; }
+
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; }
+  }
+  @media screen {
+    .page { box-shadow: 0 0 3mm rgba(0,0,0,0.25); }
+  }
+</style>
+</head>
+<body>
+<!--
+  DATA HOOKS (all empty by default). Fill by id or [data-field]:
+  patient_name, patient_id, age_sex, report_no, date_of_assessment, date_of_report
+  result_carbohydrates, result_fats, result_vitamins, result_minerals, result_water_intake, result_sleep
+  signature_reviewer, signature_author   (empty slots above the signature lines; insert an <img> or text)
+  assessment   (free text, wraps and grows downward)
+  Example:  document.getElementById('result_sleep').textContent = '7.5';
+-->
+<div class="page">
+  <div class="band top"></div>
+  <div class="band bottom"></div>
+
+  <div class="content">
+
+    <div class="letterhead">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="18.2" fill="none" stroke="#6b1a2b" stroke-width="2"/>
+          <path d="M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z" fill="#6b1a2b"/>
+        </svg>
+        <div class="org-name">VitaMind</div>
+      </div>
+      <div class="org-sub">Department of Clinical Nutrition &amp; Wellness Diagnostics</div>
+      <div class="org-addr">Sector-17, Rohini, Delhi-110089 &nbsp;|&nbsp; Tel: +91 98765-43201</div>
+    </div>
+
+    <div class="report-title">Nutrition &amp; Wellness Assessment Report</div>
+
+    <table class="ident">
+      <colgroup><col style="width:28mm"><col style="width:3mm"><col><col style="width:6mm"><col style="width:37mm"><col style="width:3mm"><col></colgroup>
+      <tr>
+        <td class="l">Patient Name</td><td class="c">:</td><td class="v" id="patient_name" data-field="patient_name"></td><td></td>
+        <td class="l">Report No.</td><td class="c">:</td><td class="v" id="report_no" data-field="report_no"></td>
+      </tr>
+      <tr>
+        <td class="l">Patient ID</td><td class="c">:</td><td class="v" id="patient_id" data-field="patient_id"></td><td></td>
+        <td class="l">Date of Assessment</td><td class="c">:</td><td class="v" id="date_of_assessment" data-field="date_of_assessment"></td>
+      </tr>
+      <tr>
+        <td class="l">Age / Sex</td><td class="c">:</td><td class="v" id="age_sex" data-field="age_sex"></td><td></td>
+        <td class="l">Date of Report</td><td class="c">:</td><td class="v" id="date_of_report" data-field="date_of_report"></td>
+      </tr>
+      <tr class="pad"><td colspan="7"></td></tr>
+    </table>
+
+    <div class="section-title">Nutrition &amp; Wellness Investigations</div>
+
+    <div class="inv-head">
+      <div>Investigation</div><div>Result</div><div>Unit</div><div>Biological Reference Interval</div>
+    </div>
+    <div class="inv-row"><div class="name">Carbohydrates</div><div class="result" id="result_carbohydrates" data-field="result_carbohydrates"></div><div>% of total daily calories</div><div>45 – 65 % of total daily calories</div></div>
+    <div class="inv-row"><div class="name">Fats</div><div class="result" id="result_fats" data-field="result_fats"></div><div>% of total daily calories</div><div>20 – 35 % of total daily calories</div></div>
+    <div class="inv-row"><div class="name">Vitamins</div><div class="result" id="result_vitamins" data-field="result_vitamins"></div><div>Nutrient-specific</div><div>Nutrient-specific reference ranges</div></div>
+    <div class="inv-row"><div class="name">Minerals</div><div class="result" id="result_minerals" data-field="result_minerals"></div><div>Nutrient-specific</div><div>Nutrient-specific reference ranges</div></div>
+    <div class="inv-row"><div class="name">Water Intake</div><div class="result" id="result_water_intake" data-field="result_water_intake"></div><div>L / day</div><div>Approx. 2 – 3 L/day (adults)</div></div>
+    <div class="inv-row"><div class="name">Sleep</div><div class="result" id="result_sleep" data-field="result_sleep"></div><div>hours / day</div><div>7 – 9 hours (adults)</div></div>
+
+    <div class="assess-title">Assessment</div>
+    <div class="assess-body" id="assessment" data-field="assessment"></div>
+
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="sig-row">
+    <div class="sig">
+      <div class="line" id="signature_reviewer" data-field="signature_reviewer"></div>
+      <div class="label">Signature</div>
+      <div class="role">Clinical Reviewer</div>
+    </div>
+    <div class="sig">
+      <div class="line" id="signature_author" data-field="signature_author"></div>
+      <div class="label">Signature</div>
+      <div class="role">Report Prepared By VitaMind</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

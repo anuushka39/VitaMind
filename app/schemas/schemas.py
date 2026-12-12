@@ -3,7 +3,6 @@ from decimal import Decimal
 from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-
 # COMMON SCHEMA
 class ORMBaseSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -162,3 +161,62 @@ class MealDailySummary(BaseModel):
     carbohydrates: float
     fats: float
 
+
+class WeeklyNutritionTargets(BaseModel):
+    calories: float | None = Field(default=None, gt=0)
+    protein: float | None = Field(default=None, gt=0)
+    carbohydrates: float | None = Field(default=None, gt=0)
+    fats: float | None = Field(default=None, gt=0)
+
+
+class WeeklyFoodRecommendation(BaseModel):
+    nutrient_gap: str
+    foods: list[str]
+    reason: str
+
+
+class WeeklyNutritionAIResponse(BaseModel):
+    assessment: Literal[
+        "good",
+        "needs_improvement",
+        "insufficient_data"
+    ]
+    summary: str
+    strengths: list[str] = Field(default_factory=list)
+    recommendations: list[WeeklyFoodRecommendation] = Field(
+        default_factory=list
+    )
+
+
+class WeeklyNutritionReport(BaseModel):
+    user_id: int
+    week_start: date
+    week_end: date
+
+    meal_count: int
+    days_logged: int
+
+    total_calories: float
+    total_protein: float
+    total_carbohydrates: float
+    total_fats: float
+
+    average_calories: float
+    average_protein: float
+    average_carbohydrates: float
+    average_fats: float
+
+    data_coverage: dict[str, float]
+
+    assessment: Literal[
+        "good",
+        "needs_improvement",
+        "insufficient_data"
+    ]
+    
+    summary: str
+    strengths: list[str] = Field(default_factory=list)
+    recommendations: list[WeeklyFoodRecommendation] = Field(
+        default_factory=list
+    )
+    targets: WeeklyNutritionTargets | None = None

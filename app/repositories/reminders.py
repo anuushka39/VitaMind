@@ -61,15 +61,11 @@ class ReminderRepository:
         return reminder
 
     @staticmethod
-    async def get_due_reminders(db: AsyncSession, now: datetime) -> list[Reminder]:
+    async def get_due_reminders(db: AsyncSession, now: datetime,) -> list[Reminder]:
         result = await db.execute(
             select(Reminder).where(
                 Reminder.is_active.is_(True),
                 Reminder.scheduled_at <= now,
-                or_(
-                    Reminder.last_sent_at.is_(None),
-                    Reminder.last_sent_at <= now - timedelta(minutes=15),
-                ),
             )
             .options(selectinload(Reminder.user))
             .order_by(Reminder.scheduled_at.asc())
@@ -77,6 +73,10 @@ class ReminderRepository:
         return list(result.scalars().all())
 
     @staticmethod
-    async def mark_as_sent(db: AsyncSession, reminder: Reminder, sent_at: datetime) -> None:
+    async def mark_as_sent(db: AsyncSession,reminder: Reminder,sent_at: datetime,) -> None:
         reminder.last_sent_at = sent_at
+        if reminder.frequency == "daily":
+            reminder.scheduled_at += timedelta(days=1)
+        else:
+            reminder.is_active = False
         await db.commit()

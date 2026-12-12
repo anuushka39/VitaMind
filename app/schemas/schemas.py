@@ -128,29 +128,31 @@ class HealthLogResponse(ORMBaseSchema):
 
 # REMINDER SCHEMAS
 
+ReminderType = Literal["breakfast", "lunch", "dinner", "water", "sleep", "exercise", "custom",]
+
 class ReminderCreate(BaseModel):
     user_id: int
-    reminder_type: Literal["meal", "water", "sleep", "exercise", "custom"]
-    message: str | None = Field(default=None, max_length=255)
+    reminder_type: ReminderType
     scheduled_at: datetime
-    is_active: bool = True
+    message: str | None = Field(default=None, max_length=255)
+    frequency: Literal["daily", "once"] = "daily"
 
 class ReminderUpdate(BaseModel):
-    message: str | None = Field(default=None, max_length=255)
     scheduled_at: datetime | None = None
+    message: str | None = Field(default=None, max_length=255)
     is_active: bool | None = None
-    
-class ReminderResponse(ORMBaseSchema):
+
+class ReminderResponse(BaseModel):
     id: int
     user_id: int
     reminder_type: str
-    message: str | None
     scheduled_at: datetime
+    message: str | None
+    frequency: str
     is_active: bool
     last_sent_at: datetime | None
     created_at: datetime
-
-
+    model_config = ConfigDict(from_attributes=True)
 
 class MealDailySummary(BaseModel):
     user_id: int

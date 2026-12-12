@@ -88,14 +88,20 @@ class Reminder(Base):
     last_sent_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     user: Mapped["User"] = relationship(back_populates="reminders")
+    frequency: Mapped[str] = mapped_column(String(10), nullable=False, default="daily", server_default="daily",)
     __table_args__ = (
         CheckConstraint(
-            "reminder_type IN ('meal', 'water', 'sleep', 'exercise', 'custom')",
+            "reminder_type IN ('breakfast', 'lunch', 'dinner', 'water', 'sleep', 'exercise', 'custom')",
             name="ck_reminder_type",
+        ),
+        CheckConstraint(
+            "frequency IN ('daily', 'once')",
+            name="ck_reminder_frequency",
         ),
         Index(
             "ix_reminders_active_schedule",
             "is_active", "scheduled_at",
+            "scheduled_at",
         ),
     )
 
